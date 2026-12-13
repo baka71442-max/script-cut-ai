@@ -7,6 +7,9 @@ on:
       - main
       - master
 
+env:
+  YQ_NO_AUTO_INSTALL: '1'
+
 jobs:
   build-android-apk:
     name: Build Free Android APK
