@@ -1,0 +1,67 @@
+name: Build ScriptCut AI Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-android-apk:
+    name: Build Free Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21 (required by Capacitor Android)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install npm dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Build ScriptCut AI web bundle
+        run: npm run build
+
+      - name: Generate & configure Capacitor Android project
+        run: node scripts/configure-android.mjs
+
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
+
+      - name: Build Debug APK with Gradle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Prepare clean APK filename
+        run: |
+          mkdir -p release-apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk release-apk/ScriptCut-AI.apk
+          ls -lh release-apk/ScriptCut-AI.apk
+
+      - name: Upload ScriptCut-AI.apk for download
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScriptCut-AI-Android-APK
+          path: release-apk/ScriptCut-AI.apk
+          retention-days: 30

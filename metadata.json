@@ -1,0 +1,6 @@
+{
+  "name": "ScriptCut AI",
+  "description": "Local-first video editing studio for YouTube creators to organize scripts, preview MP4 and MOV footage, manage timestamped Keep/Review/Remove cuts, and export FFmpeg and EDL cut lists.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
