@@ -30,6 +30,21 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          SDKMANAGER="$(command -v sdkmanager || find "$SDK_DIR" -name sdkmanager -type f 2>/dev/null | head -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Error: sdkmanager not found in $SDK_DIR"
+            exit 1
+          fi
+          echo "Accepting Android SDK licenses via $SDKMANAGER..."
+          (yes || true) | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses
+          (yes || true) | "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          ls -la "$SDK_DIR/licenses"
+
       - name: Install npm dependencies
         run: |
           if [ -f package-lock.json ]; then
@@ -43,9 +58,6 @@ jobs:
 
       - name: Generate & configure Capacitor Android project
         run: node scripts/configure-android.mjs
-
-      - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
 
       - name: Build Debug APK with Gradle
         working-directory: android
